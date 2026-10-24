@@ -28,3 +28,6 @@ frontend/my-app/node_modules/
 frontend/my-app/dist/
 # Vite cache
 frontend/my-app/.vite/
+
+backend/.DS_Store
+frontend/.DS_Store

@@ -1,12 +1,7 @@
 import asyncio
-from fastapi import FastAPI, Response
-from fastapi.responses import StreamingResponse
-import cv2
-import threading
-from typing import AsyncGenerator
-from contextlib import asynccontextmanager
-import uvicorn
 from typing import Optional, Union
+
+import cv2
 
 
 def gstreamer_pipeline(
@@ -24,7 +19,7 @@ def gstreamer_pipeline(
         "nvvidconv flip-method=%d ! "
         "video/x-raw, width=(int)%d, height=(int)%d, format=(string)BGRx ! "
         "videoconvert ! "
-        "video/x-raw, format=(string)BGR ! appsink"
+        "video/x-raw, format=(string)BGR ! appsink max-buffers=1 drop=true sync=false"
         % (
             sensor_id,
             capture_width,
@@ -49,7 +44,10 @@ class Camera:
         :param camera_index: Index of the camera to use.
         """
         self.video_capture = self.build_camera_capture()
-        self.lock = threading.Lock()
+        self._updated = asyncio.Event()
+        self._latest = None
+        self._running = self.video_capture.isOpened()
+        self._worker = asyncio.create_task(self._capture()) if self._running else None
 
     def build_camera_capture(self) -> cv2.VideoCapture:
         """
@@ -61,26 +59,46 @@ class Camera:
 
         return video_capture
 
-    def yield_capture_frames(self):
-        print("Camera opened:", self.video_capture.isOpened(), flush=True)
+    @property
+    def available(self):
+        return self._running
 
-        while True:
-            ret_val, frame = self.video_capture.read()
-            # print("Frame read:", ret_val, flush=True)
+    def _read_frame(self):
+        success, frame = self.video_capture.read()
+        if not success:
+            return None
+        success, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
+        if not success:
+            return None
+        return b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpeg.tobytes() + b"\r\n"
 
-            if not ret_val:
-                # print("Stopping: camera read failed", flush=True)
-                break
+    async def _capture(self):
+        try:
+            while self._running:
+                frame = await asyncio.to_thread(self._read_frame)
+                if frame is None:
+                    break
+                self._latest = frame
+                self._updated.set()
+                self._updated.clear()
+        finally:
+            self._running = False
+            self._updated.set()
 
-            success, jpg_frame = cv2.imencode(".jpg", frame)
-            # print("JPEG encoded:", success, flush=True)
+    async def yield_capture_frames(self):
+        previous = None
+        while self._running:
+            # A slow viewer skips intermediate frames rather than queuing them.
+            if self._latest is previous:
+                await self._updated.wait()
+                continue
+            previous = self._latest
+            yield previous
 
-            if not success:
-                break
-
-            yield (
-                b"--frame\r\n"
-                b"Content-Type: image/jpeg\r\n\r\n"
-                + jpg_frame.tobytes()
-                + b"\r\n"
-            )
+    async def close(self):
+        self._running = False
+        try:
+            if self._worker is not None:
+                await self._worker
+        finally:
+            self.video_capture.release()

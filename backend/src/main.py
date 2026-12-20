@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         if app.state.camera is not None:
-            app.state.camera.video_capture.release()
+            await app.state.camera.close()
 
 app = FastAPI(lifespan=lifespan)
 
@@ -58,12 +58,13 @@ async def video_feed() -> StreamingResponse:
     :return: StreamingResponse with multipart JPEG frames.
     """
     camera = app.state.camera
-    if camera is None or not camera.video_capture.isOpened():
+    if camera is None or not camera.available:
         from fastapi import HTTPException
         raise HTTPException(status_code=503, detail="Camera unavailable")
     return StreamingResponse(
         camera.yield_capture_frames(),
-        media_type='multipart/x-mixed-replace; boundary=frame'
+        media_type='multipart/x-mixed-replace; boundary=frame',
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
 
 

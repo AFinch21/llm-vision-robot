@@ -6,7 +6,7 @@ import SiteNav from './components/SiteNav.vue'
   <div class="app-shell">
     <header class="site-header">
       <div class="site-header-inner">
-        <h1 class="site-title">TomoroBot Control Panel</h1>
+        <h1 class="site-title">NanoBot</h1>
 
         <SiteNav />
       </div>

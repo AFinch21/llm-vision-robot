@@ -1,6 +1,6 @@
 <template>
     <nav class="site-nav">
-      <RouterLink to="/" class="nav-link">Robot Controls</RouterLink>
+      <RouterLink to="/" class="nav-link">Drive</RouterLink>
       <RouterLink to="/about" class="nav-link">About</RouterLink>
       <RouterLink to="/likes" class="nav-link">Likes</RouterLink>
     </nav>

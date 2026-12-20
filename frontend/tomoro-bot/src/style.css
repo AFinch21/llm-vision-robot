@@ -1,56 +1,91 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #f7f7f7;
-  color: #222;
+:root {
+  --accent: #72efcc;
+  --line: #29343c;
+  color: #eef5f8;
+  background: #10171d;
+  font: 16px system-ui, sans-serif;
+  color-scheme: dark;
 }
-
-#app {
-  min-height: 100vh;
-}
-
-.app-shell {
-  min-height: 100vh;
-}
-
-.site-header {
-  background: #1f2937;
-  color: white;
-  padding: 1rem 1.5rem;
-}
-
-.site-header-inner {
-  max-width: 900px;
-  margin: 0 auto;
+body { margin: 0 }
+.app-shell { display: flex; flex-direction: column; height: 100dvh }
+.site-header-inner, footer {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
+  padding: 10px 3vw;
 }
-
 .site-title {
   margin: 0;
-  font-size: 1.5rem;
-}
-
-.site-nav {
   display: flex;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 9px;
+  font-size: 21px;
+  letter-spacing: -.8px;
 }
-
-.nav-link {
-  color: white;
-  text-decoration: none;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+.site-title::before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: url('/nanobot.svg') center / contain;
 }
-
-.nav-link:hover {
-  background: rgba(255, 255, 255, 0.12);
+.site-nav .nav-link { font-size: 14px; color: #bac7d0 }
+.site-nav .router-link-active { color: var(--accent); background: #193432 }
+.page-content { flex: 1; min-height: 0 }
+.page-content > :not(.console) { margin: 4rem auto; max-width: 640px; padding: 1rem }
+.console { display: grid; height: 100%; grid-template-rows: minmax(180px, 1fr) auto }
+.monitor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #040709;
+  border-block: 1px solid var(--line);
 }
-
-.page-content {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
+.monitor img { position: absolute; width: 100%; height: 100%; object-fit: contain }
+footer { gap: 16px }
+.metrics {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  color: #a8bac6;
+  font-size: 14px;
+}
+.metrics > div { padding-left: 3vw; border-left: 1px solid var(--line) }
+.metrics > div:first-child { padding: 0; border: none }
+.metrics span { display: flex; align-items: center; gap: 7px }
+.metrics svg { width: 18px; stroke: var(--accent); stroke-width: 1.7; fill: none }
+.metrics strong { font: 600 25px/1.5 monospace; color: white }
+.pad { display: grid; grid-template-columns: repeat(3, 48px); gap: 6px }
+.pad button:first-child { grid-column: 2 }
+.pad button:nth-child(2) { grid-column: 1 }
+button {
+  background: #202c36;
+  border: 1px solid #40505c;
+  border-radius: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  font: 600 16px system-ui;
+  touch-action: none;
+  user-select: none;
+}
+.monitor button { margin-left: 12px; padding-inline: 16px }
+button:hover { border-color: var(--accent) }
+button:focus-visible { outline: 2px solid var(--accent) }
+button[aria-pressed=true] { background: var(--accent); color: #081e19 }
+@media (max-width: 650px) {
+  footer { flex-direction: column; gap: 6px }
+  .metrics { width: 100%; font-size: 12px }
+  .metrics span { gap: 4px }
+  .metrics svg { width: 14px }
+  .metrics strong { font-size: 20px }
+  .site-header-inner .site-nav { gap: 0 }
+  .site-nav .nav-link { padding: 8px }
+  .pad { grid-template-columns: repeat(3, 60px) }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .console { grid-template-columns: 1fr 180px; grid-template-rows: 100% }
+  footer { flex-direction: column; justify-content: center; padding: 4px }
+  .metrics { flex: none; width: 100%; grid-template-columns: repeat(2, 1fr) }
+  .metrics > div { border: none; padding: 0 }
+  .metrics strong { font-size: 16px }
+  .pad { grid-template-columns: repeat(3, 48px) }
 }

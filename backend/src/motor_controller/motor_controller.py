@@ -59,7 +59,7 @@ class MotorController:
             commands[event["direction"]]()
         except:
             self.stop()
-            logger.warning(f"Unregistered direction command parsed from websocket: {event["direction"]}")
+            logger.warning(f"Unregistered direction command parsed from websocket: {event['direction']}")
 
 
 

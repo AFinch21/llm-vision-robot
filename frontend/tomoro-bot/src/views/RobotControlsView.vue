@@ -90,10 +90,14 @@ onBeforeUnmount(() => {
   <section class="robot-controls">
     <h1>Robot Controls</h1>
 
-    <!-- Dummy camera screen -->
+    <!-- Live camera screen -->
     <div class="camera-shell">
       <div class="camera-feed">
-        <span class="camera-label">Camera feed (dummy)</span>
+        <img
+          :src="'/video'"
+          alt="Live robot camera"
+          style="width: 100%; height: 100%; object-fit: contain; display: block;"
+        />
       </div>
     </div>
 

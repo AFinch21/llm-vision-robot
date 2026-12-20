@@ -3,23 +3,16 @@ name = "llm-vision-robot"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10,<3.11"
 
 dependencies = [
-    "livekit-agents[silero,turn-detector]~=1.2",
-    "livekit-plugins-openai~=1.0",
-    "livekit>=1.0.25",
-    "faster-whisper>=1.0.0",
-    "piper-tts>=1.2.0",
-    "numpy>=1.24.0",
+    "numpy>=1.24,<2",
     "python-dotenv>=1.0.0",
-    "torch>=2.0.0", # Provides CUDA 12 libraries for faster-whisper
+    # Provides CUDA 12 libraries for faster-whisper
     "ffmpeg>=1.4",
-    "mlx-audio>=0.2.10",
     "ipykernel>=7.2.0",
     "matplotlib>=3.10.8",
     "pyvips>=3.1.1",
-    "accelerate>=1.12.0",
     "fastapi>=0.128.5",
     "uvicorn>=0.40.0",
     "websockets>=15.0.1",

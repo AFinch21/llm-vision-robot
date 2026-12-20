@@ -24,4 +24,5 @@ dependencies = [
     "uvicorn>=0.40.0",
     "websockets>=15.0.1",
     "jetson-gpio>=2.1.13",
+    "pydantic>=2.12.3",
 ]
